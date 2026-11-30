@@ -360,7 +360,7 @@ body{display:flex;align-items:center;justify-content:center}
   addEventListener('resize',fit);fit();
   function days(y,m,d){var t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(y,m-1,d)-t)/86400000);}
   function lbl(n){return n>1?'DANS '+n+' JOURS':n===1?'DEMAIN':n===0?"AUJOURD'HUI":'';}
-  function upd(){document.getElementById('cTirage').textContent=lbl(days(2026,12,7));document.getElementById('cSoiree').textContent=lbl(days(2026,12,10));}
+  function upd(){document.getElementById('cTirage').textContent=lbl(days(2026,12,7));document.getElementById('cSoiree').textContent=lbl(days(2026,12,14));}
   function sale(){var n=new Date(),r=document.getElementById('ribbon'),w=document.getElementById('rW');
     var t0=new Date(n.getFullYear(),n.getMonth(),n.getDate());
     var d=Math.round((new Date(2026,11,1)-t0)/86400000);
