@@ -414,7 +414,7 @@ const A = {ctx: null, on: true};
 try { A.on = localStorage.getItem('conte-son') !== 'off'; } catch (e) {}
 const NOTE = n => { const m = n.match(/([A-G])(#?)(\d)/), i = {C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11}[m[1]] + (m[2] ? 1 : 0); return 440 * 2 ** ((i + (+m[3] + 1) * 12 - 69) / 12); };
 /* sons libres de droits (Pixabay) : octets préchargés, décodés au premier toucher */
-const SONS = ['livre', 'ouverture', 'finale', 'cloche', 'grelots', 'hohoho', 'eteint', 'eteint2', 'disjoncteur', 'rallume2', 'levier', 'pied', 'porte', 'choeur', 'foule'];
+const SONS = ['livre', 'ouverture', 'finale', 'cloche', 'grelots', 'hohoho', 'eteint', 'eteint2', 'disjoncteur', 'rallume2', 'levier', 'pied', 'porte', 'choeur', 'foule', 'pas'];
 A.octets = {}; A.buf = {}; A.pret = {};
 SONS.forEach(n => fetch('son-' + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) { A.octets[n] = b; decode(n); } }).catch(() => {}));
 function decode(n) { if (!A.ctx || !A.octets[n] || A.pret[n]) return; const b = A.octets[n]; A.octets[n] = null; A.pret[n] = new Promise(ok => A.ctx.decodeAudioData(b, d => { A.buf[n] = d; ok(d); }, () => ok(null))); }
@@ -466,10 +466,7 @@ const S = {
     const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(35, t + .5); g.gain.setValueAtTime(.4, t); g.gain.exponentialRampToValueAtTime(.001, t + .6); o.connect(g); g.connect(A.bus); o.start(t); o.stop(t + .7);
     bruit(t, 1.2, .35, 300, 5000, .5);
   },
-  pas() { const c = A.ctx, t0 = c.currentTime + .1;
-    for (let i = 0; i < 7; i++) { const t = t0 + i * .28;
-      bruit(t, .16, .45, 1400, 350, 1.2);
-      const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(60, t + .12); g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.001, t + .15); o.connect(g); g.connect(A.bus); o.start(t); o.stop(t + .2); } }
+  pas() { quandPret('pas', () => ech('pas', 1, .15)); }
 };
 function joue(nom, ...a) { if (!A.ctx || !A.on) return; try { S[nom](...a); } catch (e) {} }
 /* le grondement de la machine des Grinchs suit le défilement */
