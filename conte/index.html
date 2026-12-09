@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'école des lutins et le complot des Grinchs</title>
+<meta name="claude:search" content="Conte de Noël illustré et animé à lire en faisant défiler la page. Une école de lutins doit retrouver Bleuette, la vache bleue magique, enlevée par les Grinchs. Nuit étoilée, neige, images en relief et zoom plein écran sur chaque illustration. Livre d'histoire numérique, récit interactif de Noël.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un conte lu au coin du feu, tendre et espiègle.
+   IDEA: un livre d'histoire qui s'anime la nuit de Noël.
+   PICTURE: les 18 tableaux de l'équipe, 4 en relief; Bleuette vole d'un bout à l'autre.
+   COLOUR and TYPE: nuit bleu Sainte-Anne, or chaud, bleu primary/secondary du Secondaire Lachine; Playfair Display + Manrope.
+   LAYOUT: une colonne de lecture, des tableaux plus larges, trois chapitres. */
+:root{color-scheme:dark;--nuit:#0a1934;--nuit2:#0d2148;--ink:#f5f0e6;--doux:#c5cfe2;--or:#eab84e;--primary:#0055b2;--secondary:#2396ff;--encre:#181a1e;--vert:#73c043;--serif:"Playfair Display",Georgia,serif;--sans:Manrope,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--nuit);color:var(--ink);font:500 18px/1.7 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+#ciel,#fete{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#ciel{z-index:0}#fete{z-index:60}
+main{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas id="ciel" aria-hidden="true"></canvas>
+
+<style>
+.livre{position:fixed;inset:0;z-index:90;display:grid;place-items:center;perspective:2400px;background:rgba(8,20,44,.97);transition:background 1.2s ease 4.4s,opacity 1s ease 5.4s}
+.livre.ouvre{background:rgba(8,20,44,0);opacity:0}
+.livre.vite{transition:background .6s,opacity .7s .4s!important}.livre.vite .bloc{transition:transform 1s!important}
+.bloc{position:relative;width:min(84vw,60svh);aspect-ratio:3/4;transform-style:preserve-3d;transition:transform 1.2s ease 5s}
+.livre.ouvre .bloc{transform:scale(1.25)}
+.feuille{position:absolute;inset:2% 1% 2% 0;border-radius:4px 10px 10px 4px;background:#f6edd8;color:#0d2148;display:grid;place-content:center;text-align:center;padding:12%;box-shadow:inset -10px 0 0 -6px #e6dabf,inset -16px 0 0 -12px #ddd0b0,0 30px 60px rgba(0,0,0,.5)}
+.feuille p{font:italic 400 clamp(20px,3.4vh,30px)/1.4 var(--serif);margin:0}
+.feuille small{display:block;margin-top:18px;font:600 15px/1.3 var(--sans);color:#6b5a35}
+.couv{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;transition:transform 1.9s cubic-bezier(.55,.05,.25,1)}
+.livre.ouvre .couv{transform:rotateY(-168deg)}
+.face{position:absolute;inset:0;border-radius:6px 14px 14px 6px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.avant{background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(0,0,0,0) 7%,rgba(255,255,255,.06) 8%,rgba(0,0,0,0) 10%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(120% 90% at 60% 35%,#1560c4,#0a3a85 55%,#06275c);box-shadow:0 40px 80px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12% 13% 10% 15%;color:#e7b955;cursor:pointer}
+.avant::before,.avant::after{content:"";position:absolute;pointer-events:none;border-radius:4px}
+.avant::before{inset:5% 5% 5% 8%;border:2px solid rgba(231,185,85,.85)}
+.avant::after{inset:6.6% 6.6% 6.6% 9.6%;border:1px solid rgba(231,185,85,.5)}
+.avant .med{width:40%;aspect-ratio:1;border-radius:50%;border:2px solid #e7b955;background:radial-gradient(#0d4aa3,#072c66);display:grid;place-items:center;margin-bottom:6%;box-shadow:inset 0 0 0 5px #0a3a85,inset 0 0 0 6px rgba(231,185,85,.5)}
+.avant .med img{width:86%}
+.avant h2{font:700 clamp(24px,5vh,46px)/1.04 var(--serif);margin:0;text-shadow:0 -1px 0 rgba(0,0,0,.6),0 1px 0 rgba(255,236,190,.25)}
+.avant h2 em{display:block;font-size:.62em;font-weight:600;margin-top:.25em}
+.avant .reg{font:italic 400 clamp(14px,2.2vh,19px)/1.3 var(--serif);margin:5% 0 8%;color:#d9c28e}
+.avant .btn{position:relative;z-index:1}
+.dos{transform:rotateY(180deg);background:#efe3c8 radial-gradient(circle,#0a3a85 1.2px,transparent 1.8px) 0 0/22px 22px;box-shadow:inset 12px 0 30px rgba(0,0,0,.25)}
+@media (prefers-reduced-motion:reduce){.livre.ouvre .couv{transform:none}.livre{transition:opacity .4s!important}}
+</style>
+<div class="livre" id="livre">
+  <div class="bloc">
+    <div class="feuille" aria-hidden="true"><p>Approchez, mes chéris, installez-vous confortablement…</p><small>Il était une fois…</small></div>
+    <div class="couv">
+      <div class="face avant" id="avant">
+        <div class="med"><img src="bleuette.webp" alt=""></div>
+        <h2>L'école des lutins<em>et le complot des Grinchs</em></h2>
+        <p class="reg">Racontée par la mère Noël</p>
+        <button class="btn" id="ouvrir"><b>Ouvrir le livre</b><s><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4.72 9.333v1.334h8l-3.666 3.666.947.947L15.28 10 10 4.72l-.947.947 3.667 3.666h-8Z"/></svg></s></button>
+      </div>
+      <div class="face dos"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+.top{position:fixed;inset:0 0 auto;z-index:50;height:72px;padding:0 max(3vw,10px);display:flex;align-items:flex-start;gap:10px;background:linear-gradient(var(--nuit) 45%,transparent);pointer-events:none}
+.guir{position:relative;flex:1;height:66px}
+.guir svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.amp{position:absolute;top:42px;width:12px;height:18px;margin-left:-6px;border-radius:45% 45% 50% 50%/40% 40% 60% 60%;background:radial-gradient(circle at 35% 30%,#fff 0 12%,var(--c) 40%);box-shadow:0 0 14px 5px var(--c);transition:background .25s,box-shadow .25s;animation:scintille 3s ease-in-out infinite}
+.amp::before{content:"";position:absolute;left:3px;top:-5px;width:6px;height:6px;border-radius:1px;background:#2b3240}
+@keyframes scintille{50%{filter:brightness(1.35)}}
+.guir.eteinte .amp{background:#3a4254;box-shadow:none;animation:none}
+.amp.clig{animation:clig .9s steps(2,jump-none) 1!important}
+@keyframes clig{0%,30%,60%{background:#3a4254;box-shadow:none}15%,45%,80%{filter:brightness(1.6)}}
+.guir img{position:absolute;left:0;top:0;height:40px;width:auto;transform:translateX(-50%);filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.guir.fin img{animation:hop .7s ease 2}
+@keyframes hop{50%{transform:translateX(-50%) translateY(-8px) rotate(-6deg)}}
+.son{pointer-events:auto;margin-top:16px;flex:none;width:38px;height:38px;border-radius:14px;border:0;background:var(--encre);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+.son svg{width:20px;height:20px}.son .x{display:none}.son[aria-pressed=false] .x{display:block}.son[aria-pressed=false] .w{display:none}
+</style>
+<div class="top"><div class="guir" id="guir" aria-hidden="true"><svg id="fil"></svg><img src="bleuette.webp" alt=""></div>
+<button class="son" id="son" aria-pressed="true" aria-label="Son activé, cliquer pour couper"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/><path class="w" d="M13 7.5a3.5 3.5 0 0 1 0 5M15.2 5.3a6.5 6.5 0 0 1 0 9.4"/><path class="x" d="m13 8 4 4m0-4-4 4"/></svg></button></div>
+
+<main>
+<style>
+.hero{min-height:100svh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:clamp(16px,4vw,56px);padding:96px max(6vw,18px) 64px;max-width:1320px;margin:0 auto;position:relative}
+.hero h1{font:700 clamp(46px,7.4vw,100px)/1.02 var(--serif);margin:0;text-wrap:balance;letter-spacing:-.01em}
+.hero h1 span{display:block;font-size:.56em;font-style:italic;font-weight:600;color:var(--or);margin-top:.18em}
+.par{font:italic 400 clamp(20px,2.2vw,26px)/1.3 var(--serif);color:var(--doux);margin:28px 0 36px}
+.btn{display:inline-flex;align-items:stretch;height:45px;border-radius:18px;background:#fff;color:var(--encre);text-decoration:none;font:600 14px/1 var(--sans);cursor:pointer;border:0;padding:0;overflow:hidden}
+.btn b{display:flex;align-items:center;padding:0 18px;font-weight:600}
+.btn s{display:grid;place-items:center;width:45px;background:var(--encre);color:#fff;border-radius:18px;text-decoration:none}
+.btn svg{width:20px;height:20px}
+.chap{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:28px;font-size:15px}
+.chap a{color:var(--doux);text-decoration:none;border-bottom:1px solid rgba(197,207,226,.35);padding:6px 0}
+.chap a:hover{color:var(--or)}
+.vol{position:relative;aspect-ratio:1/1}
+.vol img{position:absolute;left:8%;top:14%;width:84%;animation:flotte 6s ease-in-out infinite;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45))}
+.vol svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+@keyframes flotte{50%{transform:translateY(-14px) rotate(-2deg)}}
+.lune{position:absolute;right:4%;top:0;width:22%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 38%,#fff8e2,#f1dca4 60%,#e3c179);box-shadow:0 0 80px 20px rgba(241,220,164,.25)}
+.defile{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:13px;color:var(--doux);display:flex;flex-direction:column;align-items:center;gap:6px}
+.defile svg{width:20px;animation:descend 1.8s ease-in-out infinite}
+@keyframes descend{50%{transform:translateY(6px)}}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);padding-top:80px;gap:0;text-align:center}.vol{order:-1;width:min(78vw,380px);margin:0 auto}.chap{justify-content:center}.defile{display:none}}
+</style>
+<header class="hero" id="haut">
+  <div class="titre" data-vit="0.12">
+    <h1>L'école des lutins<span>et le complot des Grinchs</span></h1>
+    <p class="par">Racontée par la mère Noël</p>
+    <a class="btn" href="#prologue"><b>Commencer l'histoire</b><s><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.666 4.72H9.333v8L5.666 9.053 4.719 10 10 15.28 15.28 10l-.946-.947-3.667 3.667v-8Z"/></svg></s></a>
+    <nav class="chap" aria-label="Chapitres">
+      <a href="#ch1">1. Le mystère des traces vertes</a>
+      <a href="#ch2">2. Tous les lutins à l'ouvrage!</a>
+      <a href="#ch3">3. La nuit où l'esprit d'équipe sauva Noël</a>
+    </nav>
+  </div>
+  <div class="vol" data-vit="-0.25" aria-hidden="true">
+    <div class="lune"></div>
+    <svg viewBox="0 0 400 400" fill="none" stroke="#eab84e" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 10"><path d="M-40 330 C60 360 120 250 210 300" /></svg>
+    <img src="bleuette.webp" alt="">
+  </div>
+  <div class="defile" aria-hidden="true">Faites défiler<svg viewBox="0 0 20 20" fill="currentColor"><path d="M10.666 4.72H9.333v8L5.666 9.053 4.719 10 10 15.28 15.28 10l-.946-.947-3.667 3.667v-8Z"/></svg></div>
+</header>
+
+<style>
+.recit{padding:0 max(5vw,18px) 40px}
+.col{max-width:660px;margin:0 auto}
+.recit p{margin:0 auto 1.15em;max-width:660px;text-wrap:pretty}
+.recit p.dlg{font-style:italic;color:#fff;padding-left:1.1em;text-indent:-1.1em}
+.recit p.court{font:italic 600 clamp(22px,2.6vw,28px)/1.35 var(--serif);color:var(--or);margin:1.4em auto}
+.ouverture{padding-top:clamp(40px,8vw,100px)}
+.ouverture p:first-child::first-letter{font:700 4.1em/.8 var(--serif);float:left;margin:.08em .1em 0 0;color:var(--or)}
+.tete{text-align:center;margin:clamp(70px,12vw,150px) auto clamp(32px,5vw,56px);max-width:820px;position:relative}
+.tete svg{width:84px;height:84px;margin:0 auto 10px;display:block;overflow:visible}
+.tete svg path{stroke-dasharray:420;stroke-dashoffset:420;transition:stroke-dashoffset 1.6s ease .1s}
+.tete.in svg path{stroke-dashoffset:0}
+.tete small{display:block;font:italic 600 20px/1.2 var(--serif);color:var(--or);margin-bottom:12px}
+.tete h2{font:700 clamp(32px,5vw,56px)/1.06 var(--serif);margin:0;text-wrap:balance}
+.eclat{position:absolute;width:26px;height:26px;pointer-events:none;opacity:.8}
+@media(max-width:900px){.eclat{display:none}}
+</style>
+<style>
+.tab{position:relative;max-width:1100px;margin:clamp(36px,6vw,72px) auto;padding:0}
+.cadre{position:relative;border-radius:clamp(22px,3vw,34px);overflow:hidden;aspect-ratio:1600/899;background:var(--nuit2);cursor:zoom-in;box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
+.cadre img,.cadre canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cadre img{transform:scale(1.09);opacity:0;transition:transform 2.4s cubic-bezier(.2,.7,.2,1),opacity 1s ease}
+.tab.in .cadre img{transform:scale(1);opacity:1}
+.cadre canvas{opacity:0;transition:opacity .8s}
+.cadre canvas.ok{opacity:1}
+.tab figcaption{text-align:center;font-size:14px;line-height:1.4;color:var(--doux);margin-top:14px;padding:0 12px;opacity:0;transform:translateY(8px);transition:.8s .5s}
+.tab.in figcaption{opacity:1;transform:none}
+.loupe{position:absolute;right:14px;bottom:14px;display:flex;gap:2px;align-items:stretch;height:34px;border:0;padding:0;background:none;cursor:pointer;opacity:0;transition:opacity .6s 1s}
+.tab.in .loupe{opacity:1}
+.loupe b{display:flex;align-items:center;padding:0 14px;border-radius:999px;background:#fff;color:var(--encre);font:700 11px/1 var(--sans);text-transform:uppercase;letter-spacing:.04em}
+.loupe s{display:grid;place-items:center;width:34px;border-radius:999px;background:var(--encre);color:#fff}
+.loupe svg{width:18px;height:18px}
+.relief{position:absolute;left:14px;top:14px;font:600 12px/1 var(--sans);background:rgba(10,25,52,.7);color:var(--or);padding:8px 12px;border-radius:999px;opacity:0;transition:opacity .6s 1.2s}
+.tab.in .relief{opacity:1}
+@media(max-width:600px){.tab{margin-inline:calc(max(5vw,18px)*-1 + 8px)}.loupe b{display:none}}
+</style>
+<style>
+.traces{display:flex;justify-content:center;gap:clamp(10px,3vw,26px);margin:8px auto 28px;max-width:660px;height:70px;align-items:center}
+.traces svg{width:30px;height:38px;fill:var(--vert);opacity:0;transform:scale(.4)}
+.traces svg:nth-child(odd){margin-top:-28px}
+.traces.in svg{animation:pas .5s ease forwards}
+@keyframes pas{to{opacity:.9;transform:scale(1) rotate(var(--r))}}
+.cloche{position:relative;text-align:center;font:700 clamp(26px,4.4vw,46px)/1.15 var(--serif)!important;color:#fff!important;margin:1.6em auto!important;padding:.6em 0}
+.cloche::before,.cloche::after{content:"";position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border:2px solid var(--or);border-radius:50%;opacity:0;pointer-events:none}
+.cloche.in{animation:secoue .6s ease 2}
+.cloche.in::before{animation:onde 1.6s ease-out 2}
+.cloche.in::after{animation:onde 1.6s ease-out .5s 2}
+@keyframes secoue{20%{transform:translateX(-5px) rotate(-1deg)}40%{transform:translateX(5px) rotate(1deg)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@keyframes onde{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(5)}}
+.esprit{font:700 clamp(40px,7vw,84px)/1.05 var(--serif)!important;color:var(--or)!important;text-align:center;margin:1em auto!important}
+.pouf{font:700 clamp(28px,4vw,40px)/1.2 var(--serif)!important;text-align:center;color:#fff}
+.fin{text-align:center;margin-top:clamp(60px,10vw,120px)}
+.fin h2{font:italic 600 clamp(56px,10vw,120px)/1 var(--serif);color:var(--or);margin:0;opacity:0;transform:scale(.85);transition:opacity 1.4s,transform 1.4s cubic-bezier(.2,.8,.2,1)}
+.fin.vu h2{opacity:1;transform:none}
+.terne #ch3,.terne #ciel,.terne .guir{filter:grayscale(var(--gris)) brightness(calc(1 - var(--gris) * .3))}
+#ch3,#ciel,.guir{transition:filter .5s}
+.noir{position:fixed;inset:0;z-index:45;pointer-events:none;background:#02060f;opacity:0;transition:opacity 1.4s ease}
+.noir.panne{opacity:.32;animation:panne 1.6s steps(1,end)}
+.noir.fixe{animation:none}
+.noir.rall{opacity:0}
+@keyframes panne{0%{opacity:.1}12%{opacity:.75}22%{opacity:.2}34%{opacity:.85}46%{opacity:.4}60%{opacity:.9}100%{opacity:.32}}
+main.tremble{animation:secoue .5s ease 2}
+.eclair{position:fixed;inset:0;z-index:55;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(255,240,200,.95),rgba(234,184,78,.35) 40%,transparent 70%);opacity:0}
+.eclair.go{animation:eclair 1.1s ease-out}
+@keyframes eclair{10%{opacity:1}100%{opacity:0}}
+.cortege{position:fixed;left:0;top:0;z-index:58;width:min(78vw,880px);pointer-events:none;opacity:0;will-change:transform}
+.cortege.go{animation:vole 5.2s cubic-bezier(.45,.05,.55,.95) forwards}
+@keyframes vole{0%{opacity:1;transform:translate(-100%,72vh) rotate(4deg)}50%{transform:translate(calc(50vw - 50%),34vh) rotate(-4deg)}100%{opacity:1;transform:translate(110vw,-10vh) rotate(-12deg)}}
+</style>
+<section class="recit ouverture" id="prologue">
+<p>Approchez, mes chéris, installez-vous confortablement… Il était une fois, dans un village très lointain, une école de lutins. C'était la plus magique de toutes. On y trouvait des classes spéciales, mais aussi des ateliers où les élèves pouvaient s'exercer. Car devenir un lutin de Noël demande beaucoup de connaissances, de pratique et de patience!</p>
+<p>Malheureusement, là où il y a une école de gentils lutins, il y a aussi une école de méchants Grinchs. Ayayaye! Ceux-ci n'ont qu'un seul but : gâcher Noël. Il y a bien des années, ils ont presque réussi… et c'est cette histoire que je veux vous raconter.</p>
+</section>
+<section class="recit " id="ch1">
+<div class="tete"><svg class="eclat" style="left:-8%;top:20%" data-vit="-0.25" viewBox="0 0 24 24" aria-hidden="true"><path fill="#eab84e" d="M12 0c.6 6.5 5.5 11.4 12 12-6.5.6-11.4 5.5-12 12-.6-6.5-5.5-11.4-12-12C6.5 11.4 11.4 6.5 12 0Z"/></svg><svg class="eclat" style="right:-6%;top:60%" data-vit="0.18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#eab84e" d="M12 0c.6 6.5 5.5 11.4 12 12-6.5.6-11.4 5.5-12 12-.6-6.5-5.5-11.4-12-12C6.5 11.4 11.4 6.5 12 0Z"/></svg><svg viewBox="0 0 160 160" fill="none" stroke="#eab84e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M82.177 62.12 64.149 36.347c-1.202-1.719-3.902-.664-3.62 1.414l4.34 32.084a2 2 0 0 1-1.58 2.228l-26.94 5.515c-1.88.385-2.191 2.94-.46 3.765L60.254 92.97a2 2 0 0 1 1.133 1.638l3.019 35.859c.172 2.041 2.937 2.535 3.804.679l15.063-32.223a2 2 0 0 1 2.414-1.06l23.453 7.41c1.764.557 3.274-1.373 2.309-2.951l-9.801-16.024a2.001 2.001 0 0 1-.059-1.984l17.508-32.877c.893-1.678-.838-3.539-2.576-2.768L84.626 62.803a2 2 0 0 1-2.45-.682ZM96.055 20.785l6 9M115.203 17l-3.152 17.784"/></svg><small>Chapitre 1</small><h2>Le mystère des traces vertes</h2></div>
+<p>Tout commença un matin de décembre, à quelques jours de Noël. Ce jour-là, je n'étais pas à l'école : j'assistais à une rencontre pour trouver des façons d'améliorer nos ateliers. Quant à mon cher frère, le père Noël, il profitait de ses derniers jours de repos avant le grand sprint de Noël.</p>
+<figure class="tab"><div class="cadre"><img src="01.webp" alt="Les petits lutins arrivent à l&#x27;école un matin de décembre" width="1600" height="899" loading="eager" decoding="async"><button class="loupe" aria-label="Agrandir l'illustration pour vous y trouver"><b>Trouve-toi</b><s><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M8.5 4.167a4.333 4.333 0 0 1 3.293 7.153l.18.18h.526l3.334 3.333-1 1-3.334-3.333v-.527l-.18-.18A4.333 4.333 0 1 1 8.5 4.166Zm0 1.333c-1.667 0-3 1.333-3 3s1.333 3 3 3c1.666 0 3-1.333 3-3s-1.334-3-3-3Z"/></svg></s></button></div><figcaption>Les petits lutins arrivent à l'école un matin de décembre</figcaption></figure>
+<p>Ce matin-là, les petits lutins arrivaient à l'école, tout excités à l'idée que Noël approchait. D'habitude, les corridors sentaient les biscuits tout juste sortis du four, les décorations brillaient de mille feux et on entendait les marteaux résonner dans l'atelier et les sabots claquer dans l'enclos.</p>
+<p class="court">Mais ce matin-là, quelque chose clochait.</p>
+<p id="eteint">D'abord, les clochettes de la grande porte ne tintaient plus. Ensuite, les lumières du grand sapin se mirent à clignoter… puis s'éteignirent complètement. Et, comble de malheur, toutes les recettes de biscuits de Noël et tous les cadeaux avaient disparu!</p>
+<p class="dlg">« Mais que se passe-t-il ici? » s'exclama Nathalie, la lutine en chef de la magie.</p>
+<p>Personne ne comprenait. Puis Nicolas, le lutin en chef de l’intelligence artificielle, découvrit une drôle de trace verte près de la porte de l'atelier.</p>
+<p class="dlg">« Oh non… Je connais cette couleur! Ce sont des traces de Grinchs! »</p>
+<div class="traces" aria-hidden="true"><svg viewBox="0 0 30 38" style="--r:-18deg;animation-delay:0.0s" aria-hidden="true"><ellipse cx="15" cy="25" rx="9" ry="12"/><circle cx="6" cy="8" r="4"/><circle cx="15" cy="5" r="4.2"/><circle cx="24" cy="8" r="4"/></svg><svg viewBox="0 0 30 38" style="--r:14deg;animation-delay:0.28s" aria-hidden="true"><ellipse cx="15" cy="25" rx="9" ry="12"/><circle cx="6" cy="8" r="4"/><circle cx="15" cy="5" r="4.2"/><circle cx="24" cy="8" r="4"/></svg><svg viewBox="0 0 30 38" style="--r:-10deg;animation-delay:0.56s" aria-hidden="true"><ellipse cx="15" cy="25" rx="9" ry="12"/><circle cx="6" cy="8" r="4"/><circle cx="15" cy="5" r="4.2"/><circle cx="24" cy="8" r="4"/></svg><svg viewBox="0 0 30 38" style="--r:20deg;animation-delay:0.84s" aria-hidden="true"><ellipse cx="15" cy="25" rx="9" ry="12"/><circle cx="6" cy="8" r="4"/><circle cx="15" cy="5" r="4.2"/><circle cx="24" cy="8" r="4"/></svg><svg viewBox="0 0 30 38" style="--r:-14deg;animation-delay:1.12s" aria-hidden="true"><ellipse cx="15" cy="25" rx="9" ry="12"/><circle cx="6" cy="8" r="4"/><circle cx="15" cy="5" r="4.2"/><circle cx="24" cy="8" r="4"/></svg><svg viewBox="0 0 30 38" style="--r:12deg;animation-delay:1.4s" aria-hidden="true"><ellipse cx="15" cy="25" rx="9" ry="12"/><circle cx="6" cy="8" r="4"/><circle cx="15" cy="5" r="4.2"/><circle cx="24" cy="8" r="4"/></svg><svg viewBox="0 0 30 38" style="--r:-8deg;animation-delay:1.68s" aria-hidden="true"><ellipse cx="15" cy="25" rx="9" ry="12"/><circle cx="6" cy="8" r="4"/><circle cx="15" cy="5" r="4.2"/><circle cx="24" cy="8" r="4"/></svg></div>
+<figure class="tab"><div class="cadre"><img src="02.webp" alt="Les traces vertes des Grinchs et la grande cloche qui sonne" width="1600" height="899" loading="eager" decoding="async"><button class="loupe" aria-label="Agrandir l'illustration pour vous y trouver"><b>Trouve-toi</b><s><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M8.5 4.167a4.333 4.333 0 0 1 3.293 7.153l.18.18h.526l3.334 3.333-1 1-3.334-3.333v-.527l-.18-.18A4.333 4.333 0 1 1 8.5 4.166Zm0 1.333c-1.667 0-3 1.333-3 3s1.333 3 3 3c1.666 0 3-1.333 3-3s-1.334-3-3-3Z"/></svg></s></button></div><figcaption>Les traces vertes des Grinchs et la grande cloche qui sonne</figcaption></figure>
+<p>Les Grinchs! Ces petits personnages grognons détestaient les chants de Noël, les cadeaux, les guirlandes et, surtout, les gens heureux. Dans leur école, ils apprenaient à faire disparaître la magie de Noël, à mélanger les listes de cadeaux et à transformer les chansons joyeuses en comptines complètement déprimantes.</p>
+<p>Cette année-là, leur grand projet pour gâcher Noël était enfin prêt. Ils n'avaient pas seulement frappé partout : ils avaient frappé fort. Ils avaient enlevé Bleuette, la vache bleue magique du père Noël!</p>
+<p>Ce n'était pas une vache ordinaire. À cette époque, c'est elle qui tirait le traîneau du père Noël et qui le guidait dans le ciel. Grâce à elle, tous les cadeaux arrivaient à temps chez les enfants du monde entier. Bleuette était l'emblème de l'école et faisait vraiment partie de la famille. (Aujourd'hui encore, elle accompagne le père Noël… au cas où le GPS tomberait en panne!)</p>
+<p class="court">Sans elle, Noël risquait de ne jamais arriver!</p>
+<figure class="tab" data-depth="03-depth.webp"><div class="cadre"><img src="03.webp" alt="Bleuette, la vache bleue magique, tire le skateboard du père Noël" width="1600" height="899" loading="lazy" decoding="async"><span class="relief">En relief</span><button class="loupe" aria-label="Agrandir l'illustration pour vous y trouver"><b>Trouve-toi</b><s><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M8.5 4.167a4.333 4.333 0 0 1 3.293 7.153l.18.18h.526l3.334 3.333-1 1-3.334-3.333v-.527l-.18-.18A4.333 4.333 0 1 1 8.5 4.166Zm0 1.333c-1.667 0-3 1.333-3 3s1.333 3 3 3c1.666 0 3-1.333 3-3s-1.334-3-3-3Z"/></svg></s></button></div><figcaption>Bleuette, la vache bleue magique, tire le skateboard du père Noël</figcaption></figure>
+<p>Les lutins paniquèrent.</p>
+<p class="dlg">« Il faut absolument retrouver Bleuette! » cria Dominic, le lutin en chef des sports.</p>
+<p>Mais comment faire?</p>
+<p>Heureusement, l'école des lutins comptait plusieurs fées très spéciales, qui travaillaient main dans la main avec les lutins professeurs, les lutins de l'administration et les lutins de l'entretien. Les fées Marie-Chantal, Isabelle et Karine déclarèrent aussitôt l'urgence absolue.</p>
+<p>Elles demandèrent à la lutine Anne de faire sonner la grande cloche pour me faire revenir au plus vite, ainsi que le père Noël. Le son était si puissant qu'il résonna dans tous les corridors, jusque dans les ateliers, les cuisines et les salles de classe, où les petits lutins passaient leur examen de fabrication de jouets.</p>
+<p class="cloche">« TOUS LES LUTINS AU GRAND THÉÂTRE! IMMÉDIATEMENT! »</p>
+</section>
+<section class="recit " id="ch2">
+<div class="tete"><svg class="eclat" style="left:-8%;top:20%" data-vit="-0.25" viewBox="0 0 24 24" aria-hidden="true"><path fill="#eab84e" d="M12 0c.6 6.5 5.5 11.4 12 12-6.5.6-11.4 5.5-12 12-.6-6.5-5.5-11.4-12-12C6.5 11.4 11.4 6.5 12 0Z"/></svg><svg class="eclat" style="right:-6%;top:60%" data-vit="0.18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#eab84e" d="M12 0c.6 6.5 5.5 11.4 12 12-6.5.6-11.4 5.5-12 12-.6-6.5-5.5-11.4-12-12C6.5 11.4 11.4 6.5 12 0Z"/></svg><svg viewBox="0 0 160 160" fill="none" stroke="#eab84e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M82.177 62.12 64.149 36.347c-1.202-1.719-3.902-.664-3.62 1.414l4.34 32.084a2 2 0 0 1-1.58 2.228l-26.94 5.515c-1.88.385-2.191 2.94-.46 3.765L60.254 92.97a2 2 0 0 1 1.133 1.638l3.019 35.859c.172 2.041 2.937 2.535 3.804.679l15.063-32.223a2 2 0 0 1 2.414-1.06l23.453 7.41c1.764.557 3.274-1.373 2.309-2.951l-9.801-16.024a2.001 2.001 0 0 1-.059-1.984l17.508-32.877c.893-1.678-.838-3.539-2.576-2.768L84.626 62.803a2 2 0 0 1-2.45-.682ZM96.055 20.785l6 9M115.203 17l-3.152 17.784"/></svg><small>Chapitre 2</small><h2>Tous les lutins à l'ouvrage!</h2></div>
+<p>En quelques minutes, tous les lutins, petits et grands, se rassemblèrent dans le magnifique théâtre de l'école, avec ses rideaux rouges, ses milliers de petites lumières et son gigantesque sapin au milieu de la scène.</p>
+<p>J'arrivai juste à temps, encore tout essoufflée. Je montai sur la scène, entourée des lutins en chef et des fées, et je pris la parole :</p>
+<p class="dlg">« Mes chers lutins, j'ai une terrible nouvelle à vous annoncer. Les Grinchs sont entrés dans notre école pendant la nuit. Ils ont saboté nos installations et, pire encore… »</p>
+<p>Je marquai une pause.</p>
+<p class="dlg">« … TOUS LES CADEAUX QUE NOUS AVIONS DÉJÀ FABRIQUÉS ONT DISPARU, et Bleuette, notre vache bleue magique, aussi! »</p>
+<p>Un grand silence envahit le théâtre. Plus de poupées, plus de trains électriques, plus de jeux de construction, plus de toutous! Tout avait disparu!</p>
+<p>Au premier rang, un petit lutin leva timidement la main.</p>
+<p class="dlg">« Mais… comment le père Noël va-t-il livrer les cadeaux aux enfants sans Bleuette? »</p>
+<p>Je pris une grande respiration, car je ne voulais pas montrer la crainte qui m'envahissait.</p>
+<p class="dlg">« Nous allons envoyer l'équipe des forces lutines spéciales pour retrouver Bleuette et nos cadeaux. Mais nous ne pouvons pas courir de risque : nous devons tout recommencer, et nous aurons besoin de l'aide de tout le monde. Chaque classe, chaque atelier et chaque élève aura une mission. N'oubliez jamais ceci : la vraie magie de Noël vient de l'entraide et de la gentillesse. Alors, travaillons ensemble et, surtout… ne perdons pas espoir! »</p>
+<figure class="tab" data-son="foule"><div class="cadre"><img src="04.webp" alt="La mère Noël annonce la terrible nouvelle au Grand Théâtre" width="1600" height="899" loading="lazy" decoding="async"><button class="loupe" aria-label="Agrandir l'illustration pour vous y trouver"><b>Trouve-toi</b><s><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M8.5 4.167a4.333 4.333 0 0 1 3.293 7.153l.18.18h.526l3.334 3.333-1 1-3.334-3.333v-.527l-.18-.18A4.333 4.333 0 1 1 8.5 4.166Zm0 1.333c-1.667 0-3 1.333-3 3s1.333 3 3 3c1.666 0 3-1.333 3-3s-1.334-3-3-3Z"/></svg></s></button></div><figcaption>La mère Noël annonce la terrible nouvelle au Grand Théâtre</figcaption></figure>
+<p>Aussitôt, les professeurs distribuèrent les nouvelles responsabilités.</p>
+<p>Les lutins de la fabrication construisirent des jouets à toute vitesse. Les lutins artistes dessinèrent et emballèrent des milliers de cadeaux. Les lutins cuisiniers, qui connaissaient heureusement mes recettes de biscuits par cœur, préparèrent des collations pour garder tout le monde en forme. Les lutins mécaniciens vérifièrent les outils et les machines. Même les plus petits eurent une mission : fabriquer des cartes de souhaits et décorer les emballages.</p>
+<figure class="tab"><div class="cadre"><img src="05.webp" alt="Les lutins cuisiniers préparent biscuits et collations" width="1600" height="899" loading="lazy" decoding="async"><button class="loupe" aria-label="Agrandir l'illustration pour vous y trouver"><b>Trouve-toi</b><s><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M8.5 4.167a4.333 4.333 0 0 1 3.293 7.153l.18.18h.526l3.334 3.333-1 1-3.334-3.333v-.527l-.18-.18A4.333 4.333 0 1 1 8.5 4.166Zm0 1.333c-1.667 0-3 1.333-3 3s1.333 3 3 3c1.666 0 3-1.333 3-3s-1.334-3-3-3Z"/></svg></s></button></div><figcaption>Les lutins cuisiniers préparent biscuits et collations</figcaption></figure>
+<figure class="tab"><div class="cadre"><img src="06.webp" alt="Les lutins fabriquent des cartes de souhaits et décorent les emballages" width="1600" height="899" loading="lazy" decoding="async"><button class="loupe" aria-label="Agrandir l'illustration pour vous y trouver"><b>Trouve-toi</b><s><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M8.5 4.167a4.333 4.333 0 0 1 3.293 7.153l.18.18h.526l3.334 3.333-1 1-3.334-3.333v-.527l-.18-.18A4.333 4.333 0 1 1 8.5 4.166Zm0 1.333c-1.667 0-3 1.333-3 3s1.333 3 3 3c1.666 0 3-1.333 3-3s-1.334-3-3-3Z"/></svg></s></button></div><figcaption>Les lutins fabriquent des cartes de souhaits et décorent les emballages</figcaption></figure>
+<figure class="tab"><div class="cadre"><img src="07.webp" alt="Les lutins de la fabrication construisent des jouets" width="1600" height="899" loading="lazy" decoding="async"><button class="loupe" aria-label="Agrandir l'illustration pour vous y trouver"><b>Trouve-toi</b><s><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M8.5 4.167a4.333 4.333 0 0 1 3.293 7.153l.18.18h.526l3.334 3.333-1 1-3.334-3.333v-.527l-.18-.18A4.333 4.333 0 1 1 8.5 4.166Zm0 1.333c-1.667 0-3 1.333-3 3s1.333 3 3 3c1.666 0 3-1.333 3-3s-1.334-3-3-3Z"/></svg></s></button></div><figcaption>Les lutins de la fabrication construisent des jouets</figcaption></figure>
+<figure class="tab"><div class="cadre"><img src="08.webp" alt="Les lutins mécaniciens vérifient les outils et les machines" width="1600" height="899" loading="lazy" decoding="async"><button class="loupe" aria-label="Agrandir l'illustration pour vous y trouver"><b>Trouve-toi</b><s><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M8.5 4.167a4.333 4.333 0 0 1 3.293 7.153l.18.18h.526l3.334 3.333-1 1-3.334-3.333v-.527l-.18-.18A4.333 4.333 0 1 1 8.5 4.166Zm0 1.333c-1.667 0-3 1.333-3 3s1.333 3 3 3c1.666 0 3-1.333 3-3s-1.334-3-3-3Z"/></svg></s></button></div><figcaption>Les lutins mécaniciens vérifient les outils et les machines</figcaption></figure>
+<figure class="tab"><div class="cadre"><img src="09.webp" alt="Les lutins artistes emballent les cadeaux" width="1600" height="899" loading="lazy" decoding="async"><button class="loupe" aria-label="Agrandir l'illustration pour vous y trouver"><b>Trouve-toi</b><s><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M8.5 4.167a4.333 4.333 0 0 1 3.293 7.153l.18.18h.526l3.334 3.333-1 1-3.334-3.333v-.527l-.18-.18A4.333 4.333 0 1 1 8.5 4.166Zm0 1.333c-1.667 0-3 1.333-3 3s1.333 3 3 3c1.666 0 3-1.333 3-3s-1.334-3-3-3Z"/></svg></s></button></div><figcaption>Les lutins artistes emballent les cadeaux</figcaption></figure>
+<p>Mais une autre question se posa rapidement.</p>
+<p class="dlg">« Même si nous réussissons à fabriquer tous ces cadeaux, si nous ne retrouvons pas Bleuette à temps, comment le père Noël pourra-t-il les distribuer? » demanda un professeur.</p>
+<p>C'est alors qu'un vieux professeur, qui enseignait à l'école depuis plus de 300 ans, se leva lentement.</p>
+<p class="dlg">« Il existe une solution… Il est temps de ressortir les vieux traîneaux! »</p>
+<p>Les lutins se regardèrent, étonnés.</p>
+<p>Les vieux traîneaux! Ceux qui dormaient depuis des années dans le grand hangar derrière l'école! Ils avaient servi à l'époque où le père Noël avait besoin de plusieurs équipes pour faire ses livraisons. Depuis l'arrivée de Bleuette, un seul énorme traîneau, tiré par cette vache unique et magique, suffisait.</p>
+<p>Le père Noël, qui venait d'arriver au fond du théâtre, s'écria :</p>
+<p class="dlg">« Mais oui! Pourquoi n'y avons-nous pas pensé plus tôt? Remettons en service tous les anciens traîneaux et formons plusieurs équipes de livraison qui partiront en même temps. Pour une fois, je ne serai pas seul à faire le tour du monde! »</p>
+<p>Et tout le monde se mit en action.</p>
+<p id="hangar">On ouvrit le grand hangar. On sortit les vieux traîneaux, on dépoussiéra les harnais, on répara les patins et on réveilla les rennes, qui avaient fait une très, très longue sieste. Il y avait des traîneaux de toutes les tailles : des petits, des grands, des rouges, des dorés et même un qui avait une drôle de forme de citrouille!</p>
+<figure class="tab"><div class="cadre"><img src="10.webp" alt="Les vieux traîneaux sortent du grand hangar" width="1600" height="899" loading="lazy" decoding="async"><button class="loupe" aria-label="Agrandir l'illustration pour vous y trouver"><b>Trouve-toi</b><s><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M8.5 4.167a4.333 4.333 0 0 1 3.293 7.153l.18.18h.526l3.334 3.333-1 1-3.334-3.333v-.527l-.18-.18A4.333 4.333 0 1 1 8.5 4.166Zm0 1.333c-1.667 0-3 1.333-3 3s1.333 3 3 3c1.666 0 3-1.333 3-3s-1.334-3-3-3Z"/></svg></s></button></div><figcaption>Les vieux traîneaux sortent du grand hangar</figcaption></figure>
+<figure class="tab"><div class="cadre"><img src="11.webp" alt="Les lutins de la sécurité dirigent les traîneaux et réveillent les rennes" width="1600" height="899" loading="lazy" decoding="async"><button class="loupe" aria-label="Agrandir l'illustration pour vous y trouver"><b>Trouve-toi</b><s><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M8.5 4.167a4.333 4.333 0 0 1 3.293 7.153l.18.18h.526l3.334 3.333-1 1-3.334-3.333v-.527l-.18-.18A4.333 4.333 0 1 1 8.5 4.166Zm0 1.333c-1.667 0-3 1.333-3 3s1.333 3 3 3c1.666 0 3-1.333 3-3s-1.334-3-3-3Z"/></svg></s></button></div><figcaption>Les lutins de la sécurité dirigent les traîneaux et réveillent les rennes</figcaption></figure>
+<p>Pendant ce temps, très loin de là, les Grinchs observaient tout ce remue-ménage avec leurs longues-vues.</p>
+<p class="dlg" id="pied">« Quoi? Ils recommencent à fabriquer les cadeaux? Et ils ressortent les vieux traîneaux? Ce n'est pas possible! » grogna leur chef en frappant du pied si fort que son bureau en trembla.</p>
+<figure class="tab" data-depth="12-depth.webp"><div class="cadre"><img src="12.webp" alt="Les Grinchs observent l&#x27;école avec leurs longues-vues" width="1600" height="899" loading="lazy" decoding="async"><span class="relief">En relief</span><button class="loupe" aria-label="Agrandir l'illustration pour vous y trouver"><b>Trouve-toi</b><s><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M8.5 4.167a4.333 4.333 0 0 1 3.293 7.153l.18.18h.526l3.334 3.333-1 1-3.334-3.333v-.527l-.18-.18A4.333 4.333 0 1 1 8.5 4.166Zm0 1.333c-1.667 0-3 1.333-3 3s1.333 3 3 3c1.666 0 3-1.333 3-3s-1.334-3-3-3Z"/></svg></s></button></div><figcaption>Les Grinchs observent l'école avec leurs longues-vues</figcaption></figure>
+<p>Mais les Grinchs ignoraient une chose. En réunissant tous les lutins, ils venaient de réveiller une force encore plus puissante que la magie de Noël…</p>
+<p class="esprit">L'esprit d'équipe!</p>
+</section>
+<section class="recit " id="ch3">
+<div class="tete"><svg class="eclat" style="left:-8%;top:20%" data-vit="-0.25" viewBox="0 0 24 24" aria-hidden="true"><path fill="#eab84e" d="M12 0c.6 6.5 5.5 11.4 12 12-6.5.6-11.4 5.5-12 12-.6-6.5-5.5-11.4-12-12C6.5 11.4 11.4 6.5 12 0Z"/></svg><svg class="eclat" style="right:-6%;top:60%" data-vit="0.18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#eab84e" d="M12 0c.6 6.5 5.5 11.4 12 12-6.5.6-11.4 5.5-12 12-.6-6.5-5.5-11.4-12-12C6.5 11.4 11.4 6.5 12 0Z"/></svg><svg viewBox="0 0 160 160" fill="none" stroke="#eab84e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M82.177 62.12 64.149 36.347c-1.202-1.719-3.902-.664-3.62 1.414l4.34 32.084a2 2 0 0 1-1.58 2.228l-26.94 5.515c-1.88.385-2.191 2.94-.46 3.765L60.254 92.97a2 2 0 0 1 1.133 1.638l3.019 35.859c.172 2.041 2.937 2.535 3.804.679l15.063-32.223a2 2 0 0 1 2.414-1.06l23.453 7.41c1.764.557 3.274-1.373 2.309-2.951l-9.801-16.024a2.001 2.001 0 0 1-.059-1.984l17.508-32.877c.893-1.678-.838-3.539-2.576-2.768L84.626 62.803a2 2 0 0 1-2.45-.682ZM96.055 20.785l6 9M115.203 17l-3.152 17.784"/></svg><small>Chapitre 3</small><h2>La nuit où l'esprit d'équipe sauva Noël</h2></div>
+<p>Pendant deux jours et deux nuits, l'école des lutins ne dormit presque pas.</p>
+<p>Les jouets s'empilaient jusqu'au plafond, les biscuits pour les rennes sortaient du four par centaines et les vieux traîneaux brillaient comme des neufs.</p>
+<p class="court">Mais il manquait toujours Bleuette.</p>
+<p>Pendant ce temps, l'équipe des forces lutines spéciales avait suivi les traces vertes. Elles menaient tout en haut de la montagne glacée… jusqu'à l'école des Grinchs!</p>
+<p>Bleuette y était enfermée, et l'endroit était protégé par des rubans verts gluants, des piles de biscuits pourris et un silence à faire frissonner. Comment entrer pour la libérer?</p>
+<figure class="tab"><div class="cadre"><img src="13.webp" alt="Les forces lutines spéciales suivent les traces vertes dans la montagne" width="1600" height="899" loading="lazy" decoding="async"><button class="loupe" aria-label="Agrandir l'illustration pour vous y trouver"><b>Trouve-toi</b><s><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M8.5 4.167a4.333 4.333 0 0 1 3.293 7.153l.18.18h.526l3.334 3.333-1 1-3.334-3.333v-.527l-.18-.18A4.333 4.333 0 1 1 8.5 4.166Zm0 1.333c-1.667 0-3 1.333-3 3s1.333 3 3 3c1.666 0 3-1.333 3-3s-1.334-3-3-3Z"/></svg></s></button></div><figcaption>Les forces lutines spéciales suivent les traces vertes dans la montagne</figcaption></figure>
+<p>L'équipe des forces spéciales fit alors appel à ses lutins musiciens et à ses lutins de magie, qui préparèrent une potion de joie scintillante.</p>
+<p>La veille de Noël, ils se faufilèrent dans l'école sombre et poussiéreuse des Grinchs. Au milieu de la salle se dressait une énorme machine grinçante, conçue pour aspirer toute la joie de Noël. À côté, dans une cage, se trouvaient Bleuette et tous les cadeaux volés.</p>
+<p class="dlg">« Ha! Ha! Ha! » ricana le chef des Grinchs. « Vous arrivez trop tard! Ma machine va faire disparaître l'esprit de Noël pour toujours! »</p>
+<p id="manette">Il abaissa une grosse manette. La machine se mit à gronder… et les lumières des lutins commencèrent à pâlir.</p>
+<figure class="tab"><div class="cadre"><img src="14.webp" alt="Le chef des Grinchs abaisse la manette de sa machine" width="1600" height="899" loading="lazy" decoding="async"><button class="loupe" aria-label="Agrandir l'illustration pour vous y trouver"><b>Trouve-toi</b><s><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M8.5 4.167a4.333 4.333 0 0 1 3.293 7.153l.18.18h.526l3.334 3.333-1 1-3.334-3.333v-.527l-.18-.18A4.333 4.333 0 1 1 8.5 4.166Zm0 1.333c-1.667 0-3 1.333-3 3s1.333 3 3 3c1.666 0 3-1.333 3-3s-1.334-3-3-3Z"/></svg></s></button></div><figcaption>Le chef des Grinchs abaisse la manette de sa machine</figcaption></figure>
+<p>L'équipe de secours se souvint alors de mes paroles : la magie de Noël vient de l'entraide et de la gentillesse.</p>
+<p class="dlg">« Les musiciens, jouez! Les lutins de magie, versez la potion! »</p>
+<p>Mais ce n'était pas suffisant. La machine grondait de plus en plus fort.</p>
+<p>Soudain, des voix s'élevèrent derrière eux. Je vous l'avoue, mes chéris : une fois les derniers cadeaux emballés, je n'avais pas pu rester assise à attendre. Toute l'école m'avait suivie en cachette : les élèves, les professeurs, les fées et même l'équipe de sécurité!</p>
+<p id="chant">Tous ensemble, nous avons chanté de toutes nos forces. La potion scintillante coula dans les tuyaux. La machine aspira tellement de joie qu'elle se mit à trembler, à siffler… puis</p><p class="pouf" id="pouf">POUF!</p><p>Elle explosa en une pluie de confettis et d'étoiles dorées!</p>
+<figure class="tab"><div class="cadre"><img src="15.webp" alt="Les lutins musiciens et de magie chantent et versent la potion" width="1600" height="899" loading="lazy" decoding="async"><button class="loupe" aria-label="Agrandir l'illustration pour vous y trouver"><b>Trouve-toi</b><s><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M8.5 4.167a4.333 4.333 0 0 1 3.293 7.153l.18.18h.526l3.334 3.333-1 1-3.334-3.333v-.527l-.18-.18A4.333 4.333 0 1 1 8.5 4.166Zm0 1.333c-1.667 0-3 1.333-3 3s1.333 3 3 3c1.666 0 3-1.333 3-3s-1.334-3-3-3Z"/></svg></s></button></div><figcaption>Les lutins musiciens et de magie chantent et versent la potion</figcaption></figure>
+<p>Les étoiles retombèrent sur les Grinchs. Pour la première fois, ils sentirent quelque chose de chaud dans leur cœur. Un petit Grinch se mit à fredonner. Puis un autre. Puis un autre encore.</p>
+<p id="rallume">Le chef des Grinchs soupira, ouvrit la cage et libéra Bleuette.</p>
+<p class="dlg">« Tenez… Reprenez-la. Et les cadeaux aussi. »</p>
+<figure class="tab"><div class="cadre"><img src="16.webp" alt="Les Grinchs au cœur réchauffé libèrent Bleuette" width="1600" height="899" loading="lazy" decoding="async"><button class="loupe" aria-label="Agrandir l'illustration pour vous y trouver"><b>Trouve-toi</b><s><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M8.5 4.167a4.333 4.333 0 0 1 3.293 7.153l.18.18h.526l3.334 3.333-1 1-3.334-3.333v-.527l-.18-.18A4.333 4.333 0 1 1 8.5 4.166Zm0 1.333c-1.667 0-3 1.333-3 3s1.333 3 3 3c1.666 0 3-1.333 3-3s-1.334-3-3-3Z"/></svg></s></button></div><figcaption>Les Grinchs au cœur réchauffé libèrent Bleuette</figcaption></figure>
+<p class="dlg">« Merci! » leur dis-je « Et si vous veniez nous aider à les livrer? »</p>
+<p>C'est ainsi qu'il y a très, très longtemps, pour un Noël bien spécial, les Grinchs et les lutins s'allièrent pour faire la livraison.</p>
+<p>Bleuette était encore sous le choc : elle n'avait plus la force de tirer seule le grand traîneau. Mais dans cette école des lutins, inventer, créer et innover, c'était tout naturel! En une seule soirée, les lutins inventeurs lui fabriquèrent un tout nouveau traîneau, léger comme une plume. Bleuette y prit fièrement place, à l'avant du cortège, et les vieux traîneaux tirés par les rennes reprirent du service derrière elle.</p>
+<p>Toute la nuit, elle guida la longue file de traîneaux remplis de cadeaux : des rouges, des dorés et même celui en forme de citrouille! Dans chaque traîneau, il y avait des lutins… et quelques Grinchs, un peu maladroits, mais très fiers d'aider.</p>
+<figure class="tab" data-depth="17-depth.webp"><div class="cadre"><img src="17.webp" alt="Bleuette guide la longue file de traîneaux dans le ciel" width="1600" height="899" loading="lazy" decoding="async"><span class="relief">En relief</span><button class="loupe" aria-label="Agrandir l'illustration pour vous y trouver"><b>Trouve-toi</b><s><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M8.5 4.167a4.333 4.333 0 0 1 3.293 7.153l.18.18h.526l3.334 3.333-1 1-3.334-3.333v-.527l-.18-.18A4.333 4.333 0 1 1 8.5 4.166Zm0 1.333c-1.667 0-3 1.333-3 3s1.333 3 3 3c1.666 0 3-1.333 3-3s-1.334-3-3-3Z"/></svg></s></button></div><figcaption>Bleuette guide la longue file de traîneaux dans le ciel</figcaption></figure>
+<p>Grâce aux cadeaux retrouvés et à tous ceux fabriqués en deux jours, aucun enfant ne fut oublié cette année-là. Au matin, chacun trouva son cadeau, accompagné d'une jolie carte décorée par les plus petits lutins.</p>
+<p>Et depuis ce jour, mes chéris, chaque fois que vous aidez quelqu'un ou que vous faites preuve de gentillesse, vous ajoutez un peu de magie à Noël. Car, souvenez-vous-en bien, la plus grande des magies, c'est l'esprit d'équipe.</p>
+<div class="fin" id="fin"><h2>Fin</h2></div>
+<figure class="tab" data-depth="18-depth.webp"><div class="cadre"><img src="18.webp" alt="La mère Noël vous souhaite un joyeux temps des fêtes" width="1600" height="899" loading="lazy" decoding="async"><span class="relief">En relief</span><button class="loupe" aria-label="Agrandir l'illustration pour vous y trouver"><b>Trouve-toi</b><s><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M8.5 4.167a4.333 4.333 0 0 1 3.293 7.153l.18.18h.526l3.334 3.333-1 1-3.334-3.333v-.527l-.18-.18A4.333 4.333 0 1 1 8.5 4.166Zm0 1.333c-1.667 0-3 1.333-3 3s1.333 3 3 3c1.666 0 3-1.333 3-3s-1.334-3-3-3Z"/></svg></s></button></div><figcaption>La mère Noël vous souhaite un joyeux temps des fêtes</figcaption></figure>
+</section>
+</main>
+
+<style>
+.pied{position:relative;z-index:1;text-align:center;padding:40px max(5vw,18px) 80px;color:var(--doux);font-size:14px}
+.pied img{height:92px;width:auto;margin:0 auto 22px}
+.pied p{margin:6px 0}
+.pied .vf{font:italic 600 clamp(26px,3.6vw,36px)/1.2 var(--serif);color:var(--ink);margin-bottom:26px}
+.remonte{margin-top:28px}
+</style>
+<footer class="pied">
+  <p class="vf">Joyeux temps des fêtes de la part de toute l'équipe!</p>
+  <img src="ecusson-blanc.svg" alt="Écusson du Collège Sainte-Anne" width="64" height="64" style="height:64px">
+  <p>Collège Sainte-Anne · Secondaire Lachine</p>
+  <p>Illustrations créées avec l'intelligence artificielle, avec l'accord des personnes représentées.</p>
+  <p>Effets sonores libres de droits : Pixabay.</p>
+  <p class="remonte"><a class="btn" href="#haut" id="relire"><b>Relire l'histoire</b><s><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M9.334 15.28h1.333v-8l3.667 3.667.947-.947L10 4.72 4.72 10l.946.947L9.334 7.28v8Z"/></svg></s></a></p>
+</footer>
+
+<style>
+.boite{position:fixed;inset:0;z-index:80;background:rgba(4,10,24,.96);display:none;flex-direction:column}
+.boite.ouv{display:flex}
+.scene{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab}
+.scene.glisse{cursor:grabbing}
+.scene img{position:absolute;left:50%;top:50%;max-width:none;transform-origin:0 0;user-select:none;-webkit-user-drag:none}
+.barre{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;padding:12px 12px max(14px,env(safe-area-inset-bottom))}
+.barre .aide{width:100%;text-align:center;font-size:13px;color:var(--doux);margin:0 0 4px}
+.rond{width:45px;height:45px;border-radius:18px;border:0;background:#fff;color:var(--encre);display:grid;place-items:center;cursor:pointer}
+.rond svg{width:20px;height:20px}
+</style>
+<div class="boite" id="boite" role="dialog" aria-modal="true" aria-label="Illustration agrandie">
+  <div class="scene" id="scene"><img id="grand" alt=""></div>
+  <div class="barre">
+    <p class="aide" id="aide">Pincez, faites rouler la molette ou touchez deux fois pour zoomer. Glissez pour vous promener.</p>
+    <button class="rond" id="moins" aria-label="Zoom arrière"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 9.5h10v1H5z"/></svg></button>
+    <button class="rond" id="plus" aria-label="Zoom avant"><svg viewBox="0 0 21 20" fill="currentColor"><path d="M15.5 9.5H11V5c0-.3-.2-.5-.5-.5s-.5.2-.5.5v4.5H5.5c-.3 0-.5.2-.5.5s.2.5.5.5H10V15c0 .3.2.5.5.5s.5-.2.5-.5v-4.5h4.5c.3 0 .5-.2.5-.5s-.2-.5-.5-.5Z"/></svg></button>
+    <button class="btn" id="ferme"><b>Fermer</b><s><svg viewBox="0 0 20 20" fill="none"><path d="m5.086 14.829 9.829-9.83M5.086 5.171l9.829 9.83" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></s></button>
+  </div>
+</div>
+
+<div class="noir" id="noir" aria-hidden="true"></div>
+<style>.reveil{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:10px;border:0;border-radius:999px;background:#fff;color:var(--encre);font:600 14px/1 var(--sans);padding:12px 18px;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:pointer;animation:appel 2s ease-in-out infinite}.reveil[hidden]{display:none}.reveil svg{width:20px;height:20px}@keyframes appel{50%{transform:translateX(-50%) translateY(-4px)}}</style>
+<button class="reveil" id="reveil" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/><path d="M13 7.5a3.5 3.5 0 0 1 0 5M15.2 5.3a6.5 6.5 0 0 1 0 9.4"/></svg>Toucher pour réactiver le son</button>
+<div class="eclair" id="eclair" aria-hidden="true"></div>
+<img class="cortege" id="cortege" src="cortege.webp" alt="" aria-hidden="true" loading="lazy">
+<canvas id="fete" aria-hidden="true"></canvas>
+
+<script>
+{
+const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+let vh = innerHeight, sy = scrollY;
+
+/* ---------- Ciel : étoiles en 3 couches + neige ---------- */
+const ciel = $('#ciel'), cx = ciel.getContext('2d');
+let W = 0, H = 0, dpr = Math.min(devicePixelRatio || 1, 2), etoiles = [], neige = [];
+const couches = [{n: 90, r: .7, v: .04}, {n: 55, r: 1.1, v: .12}, {n: 22, r: 1.7, v: .26}];
+function taille() {
+  W = innerWidth; H = innerHeight; vh = H;
+  ciel.width = W * dpr; ciel.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  fete.width = W * dpr; fete.height = H * dpr; fx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  etoiles = couches.flatMap((c, k) => Array.from({length: Math.round(c.n * W / 1200 + c.n / 3)}, () => ({x: Math.random() * W, y: Math.random() * H, r: c.r * (.6 + Math.random() * .8), v: c.v, k, p: Math.random() * 6.3})));
+  neige = Array.from({length: Math.round(Math.min(110, W / 12))}, () => ({x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.4, s: .3 + Math.random() * .8, d: Math.random() * 6.3}));
+}
+function dessineCiel(t) {
+  cx.clearRect(0, 0, W, H);
+  for (const e of etoiles) {
+    const y = ((e.y - sy * e.v) % H + H) % H;
+    const a = calme ? .7 : .45 + .45 * Math.sin(t / 900 + e.p);
+    cx.globalAlpha = a; cx.fillStyle = e.k === 2 ? '#ffe9b8' : '#ffffff';
+    cx.beginPath(); cx.arc(e.x, y, e.r, 0, 6.283); cx.fill();
+  }
+  if (!calme) {
+    cx.fillStyle = '#ffffff';
+    for (const f of neige) {
+      f.y += f.s; f.d += .01; const x = f.x + Math.sin(f.d) * 18;
+      const y = ((f.y - sy * .35) % (H + 20) + H + 20) % (H + 20) - 10;
+      cx.globalAlpha = .35 + f.r / 6; cx.beginPath(); cx.arc(x, y, f.r, 0, 6.283); cx.fill();
+    }
+  }
+  cx.globalAlpha = 1;
+}
+
+/* ---------- Fête : confettis et étoiles dorées ---------- */
+const fete = $('#fete'), fx = fete.getContext('2d');
+let bouts = [];
+const tons = ['#eab84e', '#ffd978', '#2396ff', '#ffffff', '#c41538', '#0055b2'];
+function pouf() {
+  if (calme) return;
+  for (let i = 0; i < 220; i++) {
+    const a = Math.random() * 6.283, v = 4 + Math.random() * 11;
+    bouts.push({x: W / 2, y: H * .45, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 4, r: 3 + Math.random() * 5, c: tons[i % tons.length], e: i % 3 === 0, rot: Math.random() * 6, vr: (Math.random() - .5) * .3, vie: 1});
+  }
+}
+function etoile(x, y, r) { fx.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * .45 : r; fx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } fx.fill(); }
+function dessineFete() {
+  if (!bouts.length) return;
+  fx.clearRect(0, 0, W, H);
+  for (const b of bouts) {
+    b.vy += b.g ?? .22; b.vx *= .985; b.x += b.vx; b.y += b.vy; b.rot += b.vr; b.vie -= .006;
+    fx.globalAlpha = Math.max(b.vie, 0); fx.fillStyle = b.c;
+    if (b.e) etoile(b.x, b.y, b.r * 1.5);
+    else { fx.save(); fx.translate(b.x, b.y); fx.rotate(b.rot); fx.fillRect(-b.r, -b.r / 2.5, b.r * 2, b.r / 1.25); fx.restore(); }
+  }
+  bouts = bouts.filter(b => b.vie > 0 && b.y < H + 40);
+  if (!bouts.length) fx.clearRect(0, 0, W, H);
+  fx.globalAlpha = 1;
+}
+
+/* ---------- Son : tout est synthétisé dans le navigateur ---------- */
+const A = {ctx: null, on: true};
+try { A.on = localStorage.getItem('conte-son') !== 'off'; } catch (e) {}
+const NOTE = n => { const m = n.match(/([A-G])(#?)(\d)/), i = {C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11}[m[1]] + (m[2] ? 1 : 0); return 440 * 2 ** ((i + (+m[3] + 1) * 12 - 69) / 12); };
+/* sons libres de droits (Pixabay) : octets préchargés, décodés au premier toucher */
+const SONS = ['livre', 'ouverture', 'finale', 'cloche', 'grelots', 'hohoho', 'eteint', 'eteint2', 'disjoncteur', 'rallume2', 'levier', 'pied', 'porte', 'choeur', 'foule'];
+A.octets = {}; A.buf = {}; A.pret = {};
+SONS.forEach(n => fetch('son-' + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) { A.octets[n] = b; decode(n); } }).catch(() => {}));
+function decode(n) { if (!A.ctx || !A.octets[n] || A.pret[n]) return; const b = A.octets[n]; A.octets[n] = null; A.pret[n] = new Promise(ok => A.ctx.decodeAudioData(b, d => { A.buf[n] = d; ok(d); }, () => ok(null))); }
+function quandPret(n, f) { if (A.buf[n]) return f(); const t = setInterval(() => { decode(n); if (A.pret[n]) { clearInterval(t); A.pret[n].then(d => d && f()); } }, 50); setTimeout(() => clearInterval(t), 8000); }
+function ech(n, vol = 1, delai = 0) {
+  const b = A.buf[n]; if (!b) return false;
+  const s = A.ctx.createBufferSource(), g = A.ctx.createGain(); s.buffer = b; g.gain.value = vol; s.connect(g); g.connect(A.master); s.start(A.ctx.currentTime + delai); return g;
+}
+function sonInit() {
+  if (A.ctx) { A.ctx.resume && A.ctx.resume(); return; }
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+  const c = A.ctx = new C();
+  A.master = c.createGain(); A.master.gain.value = A.on ? .8 : 0; A.master.connect(c.destination);
+  A.bus = c.createGain(); A.bus.connect(A.master);
+  const n = c.sampleRate * 2.4, ir = c.createBuffer(2, n, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3; }
+  const rv = c.createConvolver(), wet = c.createGain(); rv.buffer = ir; wet.gain.value = .32; A.bus.connect(rv); rv.connect(wet); wet.connect(A.master);
+  const nb = c.createBuffer(1, c.sampleRate, c.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; A.bruit = nb;
+  SONS.forEach(decode);
+}
+function ton(f, t, dur, vol, parts = [[1, 1]], type = 'sine') {
+  const c = A.ctx;
+  for (const [k, a] of parts) {
+    const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f * k;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * a, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dur / Math.sqrt(k));
+    o.connect(g); g.connect(A.bus); o.start(t); o.stop(t + dur + .05);
+  }
+}
+function bruit(t, dur, vol, f1, f2, q = 1) {
+  const c = A.ctx, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = A.bruit; fl.type = 'bandpass'; fl.Q.value = q; fl.frequency.setValueAtTime(f1, t); fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  s.connect(fl); fl.connect(g); g.connect(A.bus); s.start(t, Math.random() * .5); s.stop(t + dur + .05);
+}
+const DOUCE_NUIT = 'G4 3 A4 1 G4 2 E4 6 G4 3 A4 1 G4 2 E4 6 D5 4 D5 2 B4 6 C5 4 C5 2 G4 6 A4 4 A4 2 C5 3 B4 1 A4 2 G4 3 A4 1 G4 2 E4 6 A4 4 A4 2 C5 3 B4 1 A4 2 G4 3 A4 1 G4 2 E4 6 D5 4 D5 2 F5 3 D5 1 B4 2 C5 6 E5 6 C5 3 G4 1 E4 2 G4 3 F4 1 D4 2 C4 12'.split(' ');
+const S = {
+  ouverture() { quandPret('livre', () => ech('livre', 1)); setTimeout(() => quandPret('ouverture', () => A.on && ech('ouverture', 1)), 700); },
+  cloche() { quandPret('cloche', () => { ech('cloche', 1); ech('cloche', .7, 1.6); }); },
+  grelots() { quandPret('grelots', () => ech('grelots', 1)); quandPret('hohoho', () => ech('hohoho', .9, 1.1)); },
+  eteint() { quandPret('eteint', () => ech('eteint', 1.6)); quandPret('eteint2', () => ech('eteint2', 1, .7)); },
+  rallume() { quandPret('disjoncteur', () => ech('disjoncteur', 1.3)); quandPret('rallume2', () => ech('rallume2', 1, .15)); },
+  ech(n) { quandPret(n, () => ech(n, 1)); },
+  levier() { quandPret('levier', () => ech('levier', 1)); },
+  pied() { quandPret('pied', () => { ech('pied', 1.2); ech('pied', 1, .45); }); },
+  porte() { quandPret('porte', () => ech('porte', 1)); },
+  choeur() { quandPret('choeur', () => { A.choeur = ech('choeur', 1); }); },
+  finale() { quandPret('finale', () => ech('finale', 1)); },
+  pouf() { const c = A.ctx, t = c.currentTime;
+    const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(35, t + .5); g.gain.setValueAtTime(.4, t); g.gain.exponentialRampToValueAtTime(.001, t + .6); o.connect(g); g.connect(A.bus); o.start(t); o.stop(t + .7);
+    bruit(t, 1.2, .35, 300, 5000, .5);
+  },
+  pas() { const t = A.ctx.currentTime; for (let i = 0; i < 7; i++) bruit(t + i * .28, .12, .1, 400, 160, 3); }
+};
+function joue(nom, ...a) { if (!A.ctx || !A.on) return; try { S[nom](...a); } catch (e) {} }
+/* le grondement de la machine des Grinchs suit le défilement */
+function grondement(v) {
+  if (!A.ctx) return;
+  if (!A.gr) { const c = A.ctx, o = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), l = c.createOscillator(), lg = c.createGain(); A.gr = c.createGain(); A.gr.gain.value = 0;
+    o.type = 'sawtooth'; o.frequency.value = 55; o2.type = 'square'; o2.frequency.value = 82.6; f.type = 'lowpass'; f.frequency.value = 240; f.Q.value = 6; l.frequency.value = 3.2; lg.gain.value = 90; l.connect(lg); lg.connect(f.frequency);
+    o.connect(f); o2.connect(f); f.connect(A.gr); A.gr.connect(A.bus); o.start(); o2.start(); l.start(); }
+  A.gr.gain.setTargetAtTime(A.on ? v * .22 : 0, A.ctx.currentTime, .15);
+}
+const btnSon = $('#son');
+function majSon() { btnSon.setAttribute('aria-pressed', A.on); btnSon.setAttribute('aria-label', A.on ? 'Son activé, cliquer pour couper' : 'Son coupé, cliquer pour activer'); }
+btnSon.onclick = () => { A.on = !A.on; try { localStorage.setItem('conte-son', A.on ? 'on' : 'off'); } catch (e) {} sonInit(); if (A.master) A.master.gain.setTargetAtTime(A.on ? .8 : 0, A.ctx.currentTime, .05); majSon(); };
+majSon();
+
+/* ---------- Guirlande + Bleuette qui avance sur le fil ---------- */
+const guir = $('#guir'), fil = $('#fil'), bleu = $('img', guir), TEINTES = ['#ff4d5e', '#ffcf5a', '#2396ff', '#5fd36a', '#ffffff'];
+let amps = [], pas = 48, GW = 0;
+const filY = x => { const u = (x % pas) / pas; return (1 - u) ** 2 * 36 + 2 * u * (1 - u) * 58 + u * u * 36; };
+function guirlande() {
+  GW = guir.clientWidth; const n = Math.max(7, Math.round(GW / 48)); pas = GW / n;
+  let d = 'M0 36'; for (let i = 0; i < n; i++) d += ` Q${(i + .5) * pas} 58 ${(i + 1) * pas} 36`;
+  fil.innerHTML = `<path d="${d}" fill="none" stroke="#1c4a2a" stroke-width="2.2"/><path d="${d}" fill="none" stroke="#3d7a4a" stroke-width=".8" stroke-dasharray="3 4"/>`;
+  $$('.amp', guir).forEach(a => a.remove());
+  amps = Array.from({length: n}, (_, i) => { const a = document.createElement('i'); a.className = 'amp'; a.style.left = ((i + .5) * pas) + 'px'; a.style.setProperty('--c', TEINTES[i % TEINTES.length]); a.style.animationDelay = (-Math.random() * 3) + 's'; guir.appendChild(a); return a; });
+}
+function progression() {
+  const max = document.documentElement.scrollHeight - vh, p = max > 0 ? Math.min(Math.max(sy / max, 0), 1) : 0;
+  const x = 22 + p * (GW - 44);
+  bleu.style.left = x + 'px'; bleu.style.top = (filY(x) - 36) + 'px';
+  guir.classList.toggle('fin', p > .995);
+}
+function eteindre() { amps.forEach(a => a.classList.add('clig')); const n = $('#noir'); n.classList.remove('rall', 'fixe'); n.classList.add('panne'); setTimeout(() => { guir.classList.add('eteinte'); amps.forEach(a => a.classList.remove('clig')); }, 950); }
+function rallumer(avecSon) {
+  guir.classList.remove('eteinte'); const n = $('#noir'); n.classList.remove('panne'); n.classList.add('rall'); if (avecSon) { const e = $('#eclair'); e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); } const dt = .07;
+  amps.forEach((a, i) => { a.style.transition = 'none'; a.style.background = '#3a4254'; a.style.boxShadow = 'none'; setTimeout(() => { a.style.transition = ''; a.style.background = ''; a.style.boxShadow = ''; }, i * dt * 1000); });
+  if (avecSon) joue('rallume');
+}
+
+/* ---------- L'histoire réagit au défilement ---------- */
+const Y = id => { const el = document.getElementById(id); return el ? el.getBoundingClientRect().top + sy : 1e9; };
+let avant = -1, lumieres = true, poufFait = false, finFaite = false, gris = 0;
+function histoire() {
+  const cur = sy + vh * .6, yE = Y('eteint'), yR = Y('rallume'), yM = Y('manette'), yP = Y('pouf'), yF = Y('fin'), dir = cur >= avant;
+  const doitEtre = !(cur > yE && cur < yR);
+  if (avant < 0) { lumieres = doitEtre; guir.classList.toggle('eteinte', !lumieres); $('#noir').classList.toggle('panne', !lumieres); $('#noir').classList.toggle('fixe', !lumieres); if (cur >= yF - vh * .1) { finFaite = true; $('#fin').classList.add('vu'); } }
+  if (doitEtre !== lumieres && avant >= 0) { lumieres = doitEtre; if (lumieres) rallumer(dir); else { eteindre(); if (dir) joue('eteint'); } }
+  const t = cur < yM || cur >= yP ? 0 : Math.min(1, (cur - yM) / (yP - yM));
+  const q = Math.round(t * 50) / 50;
+  if (q !== gris) { gris = q; document.documentElement.style.setProperty('--gris', q * .92); document.documentElement.classList.toggle('terne', q > 0); grondement(q); }
+  if (dir && avant >= 0 && avant < yP && cur >= yP) poufer();
+  if (dir && avant >= 0) for (const [id, f] of DECLENCHEURS) { const y = Y(id); if (avant < y && cur >= y) f(); }
+  if (dir && !finFaite && cur >= yF - vh * .1) { finFaite = true; envol(); }
+  avant = cur;
+}
+const DECLENCHEURS = [
+  ['pied', () => { joue('pied'); secouer(); }],
+  ['hangar', () => joue('porte')],
+  ['manette', () => joue('levier')],
+  ['chant', () => joue('choeur')]
+];
+function secouer() { if (calme) return; const m = $('main'); m.classList.remove('tremble'); void m.offsetWidth; m.classList.add('tremble'); }
+function poufer() { if (A.choeur && A.ctx) A.choeur.gain.setTargetAtTime(0, A.ctx.currentTime, .25); $('#eclair').classList.remove('go'); void $('#eclair').offsetWidth; $('#eclair').classList.add('go'); pouf(); joue('pouf'); }
+function envol() {
+  const fin = $('#fin'), cg = $('#cortege');
+  if (calme) { fin.classList.add('vu'); return; }
+  joue('grelots', 5); cg.classList.add('go');
+  const debut = performance.now();
+  const trainee = () => { const r = cg.getBoundingClientRect(); if (performance.now() - debut < 5000) { for (let i = 0; i < 3; i++) bouts.push({x: r.left + r.width * .08, y: r.top + r.height * .45 + (Math.random() - .5) * r.height * .3, vx: -1 - Math.random() * 2, vy: (Math.random() - .5) * 1.4, r: 1.5 + Math.random() * 2.5, c: Math.random() < .7 ? '#ffd978' : '#ffffff', e: true, rot: 0, vr: 0, vie: 1, g: .02}); requestAnimationFrame(trainee); } };
+  requestAnimationFrame(trainee);
+  setTimeout(() => { fin.classList.add('vu'); joue('finale'); }, 3600);
+}
+
+/* ---------- Le livre s'ouvre (et se referme pour relire) ---------- */
+const livre = $('#livre'), racine = document.documentElement;
+let livreOuvert = false;
+function auDebut() {
+  scrollTo({top: 0, behavior: 'instant'}); sy = 0;
+  avant = -1; finFaite = false; bouts = [];
+  $('#fin').classList.remove('vu'); $('#cortege').classList.remove('go');
+  $$('.tab,.tete,.traces,.cloche').forEach(el => { el.classList.remove('in'); if (typeof vu !== 'undefined') vu.observe(el); });
+  progression(); parallax(); histoire();
+}
+let reprise = 0;
+try { reprise = +sessionStorage.getItem('conte-pos') || 0; } catch (e) {}
+if (reprise > 0) $('#ouvrir b').textContent = 'Reprendre la lecture';
+function aLaReprise() { scrollTo({top: reprise, behavior: 'instant'}); sy = scrollY; avant = -1; progression(); parallax(); histoire(); }
+let memo = 0;
+addEventListener('scroll', () => { if (!livreOuvert) return; clearTimeout(memo); memo = setTimeout(() => { try { sessionStorage.setItem('conte-pos', Math.round(scrollY)); } catch (e) {} }, 400); }, {passive: true});
+function ouvrir() {
+  if (livreOuvert) return; livreOuvert = true;
+  auDebut(); if (reprise > 0) aLaReprise();
+  sonInit(); joue('ouverture');
+  livre.classList.add('ouvre'); ouvertA = performance.now();
+  minuterie = setTimeout(finOuverture, calme ? 500 : 6500);
+}
+let minuterie = 0, ouvertA = 0;
+function finOuverture() { livre.style.display = 'none'; racine.style.overflow = ''; if (reprise > 0) aLaReprise(); else auDebut(); }
+/* toucher la page « Approchez » pour passer plus vite */
+livre.addEventListener('click', () => { if (!livreOuvert || livre.classList.contains('vite') || performance.now() - ouvertA < 1500) return; livre.classList.add('vite'); clearTimeout(minuterie); minuterie = setTimeout(finOuverture, 1200); });
+function refermer() {
+  reprise = 0; try { sessionStorage.removeItem('conte-pos'); } catch (e) {} $('#ouvrir b').textContent = 'Ouvrir le livre';
+  racine.style.overflow = 'hidden'; auDebut();
+  livre.style.transition = 'none'; $$('.couv,.bloc', livre).forEach(e => e.style.transition = 'none');
+  livre.classList.remove('ouvre', 'vite'); livre.style.display = '';
+  void livre.offsetWidth;
+  livre.style.transition = ''; $$('.couv,.bloc', livre).forEach(e => e.style.transition = '');
+  livreOuvert = false; $('#ouvrir').focus({preventScroll: true});
+}
+racine.style.overflow = 'hidden';
+$('#avant').addEventListener('click', ouvrir);
+/* rechargement en cours de lecture : pas de couverture, on reste où on était */
+if (reprise > 0) {
+  livreOuvert = true; livre.style.display = 'none'; racine.style.overflow = '';
+  setTimeout(aLaReprise, 60); addEventListener('load', () => setTimeout(aLaReprise, 30), {once: true});
+  const pastille = $('#reveil'); if (A.on) pastille.hidden = false;
+  const reveil = () => { sonInit(); pastille.hidden = true; removeEventListener('pointerdown', reveil); removeEventListener('keydown', reveil); };
+  addEventListener('pointerdown', reveil); addEventListener('keydown', reveil);
+}
+$('#relire').addEventListener('click', e => { e.preventDefault(); refermer(); });
+addEventListener('keydown', e => { if (!livreOuvert && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ouvrir(); } });
+$('#ouvrir').focus({preventScroll: true});
+
+/* ---------- Parallax des éléments de page ---------- */
+const vites = $$('[data-vit]');
+function parallax() {
+  if (calme) return;
+  for (const el of vites) {
+    const v = +el.dataset.vit;
+    if (el.closest('.hero')) { el.style.transform = `translate3d(0,${sy * v}px,0)`; continue; }
+    const r = el.parentElement.getBoundingClientRect(), c = r.top + r.height / 2 - vh / 2;
+    el.style.transform = `translate3d(0,${c * v}px,0)`;
+  }
+}
+
+/* ---------- Apparitions ---------- */
+const vu = new IntersectionObserver(es => {
+  for (const e of es) if (e.isIntersecting) {
+    e.target.classList.add('in');
+    if (e.target.matches('.cloche')) joue('cloche');
+    if (e.target.dataset.son) joue('ech', e.target.dataset.son);
+    if (e.target.matches('.traces')) joue('pas');
+    vu.unobserve(e.target);
+  }
+}, {threshold: .2, rootMargin: '0px 0px -8% 0px'});
+$$('.tab,.tete,.traces,.cloche').forEach(el => vu.observe(el));
+
+/* ---------- Relief 2.5D (WebGL + carte de profondeur) ---------- */
+const VS = 'attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+const FS = 'precision mediump float;uniform sampler2D im,dp;uniform vec2 o;varying vec2 uv;void main(){vec2 u=(uv-.5)*.93+.5;float d=texture2D(dp,u).r;u+=o*(d-.42);gl_FragColor=texture2D(im,u);}';
+const reliefs = [];
+let mx = 0, my = 0, tx = 0, ty = 0, dernierMouv = -1e9;
+function charge(src) { return new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; }); }
+async function relief(fig) {
+  const cadre = $('.cadre', fig), cv = document.createElement('canvas');
+  const gl = cv.getContext('webgl', {premultipliedAlpha: false, antialias: false});
+  if (!gl) return;
+  try {
+    const [im, dp] = await Promise.all([charge($('img', cadre).src), charge(fig.dataset.depth)]);
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+    gl.useProgram(pr);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    [im, dp].forEach((src, k) => {
+      const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    });
+    gl.uniform1i(gl.getUniformLocation(pr, 'im'), 0); gl.uniform1i(gl.getUniformLocation(pr, 'dp'), 1);
+    const r = {fig, cv, gl, uo: gl.getUniformLocation(pr, 'o'), actif: true, w: 0};
+    cadre.appendChild(cv); reliefs.push(r);
+    new IntersectionObserver(es => { r.actif = es[0].isIntersecting; }, {rootMargin: '100px'}).observe(fig);
+    requestAnimationFrame(() => cv.classList.add('ok'));
+  } catch (e) { cv.remove(); }
+}
+function dessineReliefs(t) {
+  const souris = t - dernierMouv < 2500;
+  const dx = souris ? mx : Math.sin(t / 2600) * .8, dy = souris ? my : Math.cos(t / 3400) * .5;
+  tx += (dx - tx) * .06; ty += (dy - ty) * .06;
+  for (const r of reliefs) {
+    if (!r.actif) continue;
+    const w = Math.round(r.cv.clientWidth * dpr), h = Math.round(r.cv.clientHeight * dpr);
+    if (w !== r.w) { r.cv.width = w; r.cv.height = h; r.w = w; r.gl.viewport(0, 0, w, h); }
+    const rc = r.fig.getBoundingClientRect(), s = Math.max(-1, Math.min(1, (rc.top + rc.height / 2 - vh / 2) / vh));
+    r.gl.uniform2f(r.uo, tx * .028, ty * .02 + s * .03);
+    r.gl.drawArrays(r.gl.TRIANGLE_STRIP, 0, 4);
+  }
+}
+addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; mx = (e.clientX / W - .5) * 2; my = (e.clientY / vh - .5) * 2; dernierMouv = performance.now(); }, {passive: true});
+if (!calme) {
+  const pres = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { relief(e.target); pres.unobserve(e.target); } }, {rootMargin: '600px'});
+  $$('.tab[data-depth]').forEach(f => pres.observe(f));
+}
+
+/* ---------- Trouve-toi : zoom plein écran ---------- */
+const boite = $('#boite'), scene = $('#scene'), grand = $('#grand');
+let z = {s: 1, x: 0, y: 0, min: 1, iw: 0, ih: 0}, pts = new Map(), pince = null, retour = null, dernierTap = 0;
+function applique() { grand.style.transform = `translate(${z.x}px,${z.y}px) scale(${z.s})`; }
+function borne() {
+  const sw = scene.clientWidth, sh = scene.clientHeight, w = z.iw * z.s, h = z.ih * z.s;
+  const lim = (v, plein, vue) => plein <= vue ? -plein / 2 : Math.min(-vue / 2, Math.max(vue / 2 - plein, v));
+  z.x = lim(z.x, w, sw); z.y = lim(z.y, h, sh);
+}
+function zoomA(f, px, py) {
+  const s2 = Math.max(z.min, Math.min(z.min * 8, z.s * f)), k = s2 / z.s;
+  const cxp = px - scene.clientWidth / 2, cyp = py - scene.clientHeight / 2;
+  z.x = cxp - (cxp - z.x) * k; z.y = cyp - (cyp - z.y) * k; z.s = s2; borne(); applique();
+}
+function ajuste() {
+  z.iw = grand.naturalWidth; z.ih = grand.naturalHeight;
+  z.min = Math.min(scene.clientWidth / z.iw, scene.clientHeight / z.ih); z.s = z.min;
+  z.x = -z.iw * z.s / 2; z.y = -z.ih * z.s / 2; applique();
+}
+function ouvre(fig) {
+  retour = document.activeElement;
+  const im = $('img', fig); grand.alt = im.alt;
+  boite.classList.add('ouv'); document.body.style.overflow = 'hidden';
+  grand.onload = ajuste; grand.src = im.src; if (grand.complete && grand.naturalWidth) ajuste();
+  $('#ferme').focus();
+}
+function ferme() { boite.classList.remove('ouv'); document.body.style.overflow = ''; pts.clear(); if (retour) retour.focus(); }
+$$('.tab').forEach(f => { $('.cadre', f).addEventListener('click', () => ouvre(f)); $('.loupe', f).addEventListener('click', e => { e.stopPropagation(); ouvre(f); }); });
+$('#ferme').onclick = ferme;
+$('#plus').onclick = () => zoomA(1.6, scene.clientWidth / 2, scene.clientHeight / 2);
+$('#moins').onclick = () => zoomA(1 / 1.6, scene.clientWidth / 2, scene.clientHeight / 2);
+addEventListener('keydown', e => {
+  if (!boite.classList.contains('ouv')) return;
+  if (e.key === 'Escape') ferme();
+  if (e.key === '+' || e.key === '=') $('#plus').click();
+  if (e.key === '-') $('#moins').click();
+  if (e.key === 'Tab') { const f = $$('button', boite), i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
+});
+scene.addEventListener('wheel', e => { e.preventDefault(); const r = scene.getBoundingClientRect(); zoomA(Math.exp(-e.deltaY * .0025), e.clientX - r.left, e.clientY - r.top); }, {passive: false});
+scene.addEventListener('pointerdown', e => {
+  scene.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x: e.clientX, y: e.clientY}); scene.classList.add('glisse');
+  if (pts.size === 2) { const [a, b] = [...pts.values()]; pince = {d: Math.hypot(a.x - b.x, a.y - b.y)}; }
+  const t = performance.now();
+  if (pts.size === 1 && t - dernierTap < 300) { const r = scene.getBoundingClientRect(); zoomA(z.s > z.min * 1.5 ? z.min / z.s : 2.8, e.clientX - r.left, e.clientY - r.top); }
+  dernierTap = t;
+});
+scene.addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId)) return;
+  const avant = pts.get(e.pointerId); pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (pts.size === 2 && pince) {
+    const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y), r = scene.getBoundingClientRect();
+    zoomA(d / pince.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); pince.d = d;
+  } else if (pts.size === 1) { z.x += e.clientX - avant.x; z.y += e.clientY - avant.y; borne(); applique(); }
+});
+const leve = e => { pts.delete(e.pointerId); if (pts.size < 2) pince = null; if (!pts.size) scene.classList.remove('glisse'); };
+scene.addEventListener('pointerup', leve); scene.addEventListener('pointercancel', leve);
+addEventListener('resize', () => { if (boite.classList.contains('ouv')) ajuste(); });
+
+/* ---------- Boucle ---------- */
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+scrollTo(0, 0); sy = 0;
+taille(); guirlande(); progression(); parallax(); histoire();
+addEventListener('resize', () => { taille(); guirlande(); progression(); histoire(); if (calme) dessineCiel(0); });
+addEventListener('scroll', () => { sy = scrollY; progression(); parallax(); histoire(); if (calme) dessineCiel(0); }, {passive: true});
+if (calme) dessineCiel(0);
+else {
+  const boucle = t => { if (!document.hidden) { dessineCiel(t); dessineFete(); dessineReliefs(t); } requestAnimationFrame(boucle); };
+  requestAnimationFrame(boucle);
+}
+}
+</script>
+</body>
+</html>
