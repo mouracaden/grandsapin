@@ -466,7 +466,10 @@ const S = {
     const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(35, t + .5); g.gain.setValueAtTime(.4, t); g.gain.exponentialRampToValueAtTime(.001, t + .6); o.connect(g); g.connect(A.bus); o.start(t); o.stop(t + .7);
     bruit(t, 1.2, .35, 300, 5000, .5);
   },
-  pas() { const t = A.ctx.currentTime; for (let i = 0; i < 7; i++) bruit(t + i * .28, .12, .1, 400, 160, 3); }
+  pas() { const c = A.ctx, t0 = c.currentTime + .1;
+    for (let i = 0; i < 7; i++) { const t = t0 + i * .28;
+      bruit(t, .16, .45, 1400, 350, 1.2);
+      const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(60, t + .12); g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.001, t + .15); o.connect(g); g.connect(A.bus); o.start(t); o.stop(t + .2); } }
 };
 function joue(nom, ...a) { if (!A.ctx || !A.on) return; try { S[nom](...a); } catch (e) {} }
 /* le grondement de la machine des Grinchs suit le défilement */
